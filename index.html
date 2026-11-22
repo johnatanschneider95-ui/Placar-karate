@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Placar de Karatê</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a14;--card:#14121f;--line:#2a2740;--tx:#fff;--mu:#9a96b5;--aka:#ef4457;--ao:#3b82f6;--ok:#5ec494;--ye:#f7d44c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:Sora,system-ui,-apple-system,Segoe UI,sans-serif}
+body{padding:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px}
+button:disabled{opacity:.35;cursor:default}
+.board{display:grid;grid-template-columns:1fr minmax(280px,.85fr) 1fr;gap:14px;max-width:1400px;margin:auto}
+.side{border-radius:26px;padding:20px;border:1px solid;border-top-width:5px;display:flex;flex-direction:column}
+.side.aka{--c:var(--aka);border-color:#5a2230;border-top-color:var(--aka);background:linear-gradient(#3a141d,#14101c 70%)}
+.side.ao{--c:var(--ao);border-color:#233a66;border-top-color:var(--ao);background:linear-gradient(#10244f,#0f1424 70%)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{background:var(--c);padding:10px 18px;border-radius:10px;font-weight:800;letter-spacing:.2em}
+.edit{background:none;border:0;color:var(--mu);font-size:15px}
+.name{font-size:clamp(24px,3.4vw,38px);font-weight:800;margin-top:14px;text-transform:uppercase;overflow-wrap:anywhere}
+.club{color:var(--mu);margin-top:4px}
+.score{font-size:clamp(110px,16vw,190px);font-weight:800;color:var(--c);text-align:center;line-height:1.1;margin:10px 0}
+.row{display:grid;gap:10px;margin-top:10px}
+.r3{grid-template-columns:repeat(3,1fr)}.r2{grid-template-columns:1fr 1fr}
+.pts{padding:14px 4px;border-color:var(--c);background:rgba(0,0,0,.2)}
+.pts b{display:block;font-size:clamp(28px,4vw,46px)}.pts span{color:var(--mu)}
+.sm{padding:16px;font-size:18px}
+.sm.on{border-color:var(--ye);color:var(--ye)}
+.pun{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.pun h4{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;letter-spacing:.15em;margin-bottom:10px}
+.pun .row{grid-template-columns:repeat(5,1fr);margin:0}
+.pun button{padding:12px 0;font-weight:800;color:var(--mu)}
+.pun button.on{background:var(--ye);color:#222;border-color:var(--ye)}
+.pun button.on.hs{background:#ef4457;color:#fff;border-color:#ef4457}
+.mid{display:flex;flex-direction:column;gap:14px}
+.clock{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:22px 18px;text-align:center}
+.mode{letter-spacing:.2em;font-weight:800;color:#cfcbe6}
+input.mode{background:none;border:0;border-bottom:1px dashed var(--line);text-align:center;width:100%;font:inherit;font-weight:800;letter-spacing:.2em;color:#cfcbe6;outline:none;text-transform:uppercase;padding:4px 0}
+.st{margin-top:10px;color:#b9a8ee;font-weight:800;letter-spacing:.08em;font-size:15px}
+.time{font-size:clamp(70px,9vw,130px);font-weight:800;line-height:1.1;margin:26px 0 20px;white-space:nowrap}
+.time small{font-size:.35em;color:var(--mu);vertical-align:baseline}
+.foot{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:14px}
+.foot button{background:none;border:0;color:var(--mu);font-size:15px}
+.go{background:var(--ok);color:#0b2a1c;border:0;font-weight:800;font-size:22px;padding:24px;border-radius:18px}
+.med{padding:20px 6px;font-weight:800;font-size:16px;background:var(--card)}
+.mid .row{margin-top:0}
+.med.on{border-color:#ef4457;color:#ff8a98}
+.win .time{color:var(--ye)}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(92vw,360px)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog input{width:100%;margin:6px 0 14px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d0c18;color:#fff;font:inherit}
+dialog label{color:var(--mu);font-size:13px}
+dialog .row{grid-template-columns:1fr 1fr}
+dialog button{padding:13px}
+@media(max-width:900px) and (orientation:portrait){.board{grid-template-columns:1fr}.mid{order:-1}}
+@media(max-height:560px) and (orientation:landscape){body{padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left))}.board{gap:6px;grid-template-columns:1fr minmax(0,1.1fr) 1fr}.side{padding:10px;border-radius:16px}.tag{padding:5px 10px;font-size:12px}.name{font-size:16px;margin-top:6px}.club{font-size:11px}.score{font-size:64px;margin:2px 0}.pts{padding:6px 2px}.pts b{font-size:20px}.pts span{font-size:11px}.sm{padding:8px;font-size:13px}.pun{margin-top:8px;padding-top:8px}.pun h4{margin-bottom:6px;font-size:10px}.pun button{padding:7px 0;font-size:11px}.row{gap:5px;margin-top:5px}.clock{padding:10px;border-radius:16px}.time{font-size:48px;margin:8px 0}.st{font-size:11px;margin-top:4px}.mode{font-size:12px}.foot{font-size:11px}.go{padding:12px;font-size:16px}.med{padding:12px;font-size:14px}.mid{gap:6px}.edit{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="board" id="app"></div>
+<dialog id="dlg"><form method="dialog" onsubmit="return false">
+<label>Nome do atleta</label><input id="in-n" maxlength="30">
+<label>Clube</label><input id="in-c" maxlength="30">
+<div class="row"><button type="button" onclick="dlg.close()">Cancelar</button><button type="button" id="sv" style="background:var(--ok);color:#0b2a1c;border:0;font-weight:800">Salvar</button></div>
+</form></dialog>
+<dialog id="dlt"><label>Duração da luta</label>
+<div class="row" style="margin:6px 0 10px"><div><label>Minutos</label><input id="tm" type="number" min="0" max="99" inputmode="numeric" style="margin-bottom:0"></div><div><label>Segundos</label><input id="ts" type="number" min="0" max="59" inputmode="numeric" style="margin-bottom:0"></div></div>
+<div class="row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px"><button type="button" onclick="pre(60)">1:00</button><button type="button" onclick="pre(90)">1:30</button><button type="button" onclick="pre(120)">2:00</button><button type="button" onclick="pre(180)">3:00</button></div>
+<div class="row"><button type="button" onclick="$('#dlt').close()">Cancelar</button><button type="button" onclick="saveT()" style="background:var(--ok);color:#0b2a1c;border:0;font-weight:800">Salvar</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const PUN=['C1','C2','C3','HC','HAN'];
+const DURS=[60,90,120,180,240];
+const mk=(n)=>({n,c:'Instituto Gerando Unidade',p:0,sen:false,pen:0});
+let cf=0;
+let S={mode:'Treino livre',swap:false,first:false,dur:120,t:120000,run:false,med:false,medT:0,end:null,done:false,msg:'',aka:mk('Atleta AKA'),ao:mk('Atleta AO')};
+let tick=null,last=0,editing=null;
+const fmt=ms=>{ms=Math.max(0,ms);const c=Math.floor(ms/10);return[Math.floor(c/6000)+':'+String(Math.floor(c/100)%60).padStart(2,'0'),String(c%100).padStart(2,'0')]};
+const other=k=>k==='aka'?'ao':'aka';
+const nm=k=>S[k].n.toUpperCase();
+
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.8)}catch(e){}}
+function finish(msg,by){S.endBy=by||null;S.run=false;S.med=false;S.done=true;S.msg=msg;clearInterval(tick);beep();render()}
+function check(){
+ const d=S.aka.p-S.ao.p;
+ if(Math.abs(d)>=8&&!S.done)finish('FIM: '+nm(d>0?'aka':'ao')+' VENCEU (8 PONTOS)','8');
+}
+function timeUp(){
+ const a=S.aka,b=S.ao;
+ let m='FIM: EMPATE (HANTEI)';
+ if(a.p!==b.p)m='FIM: '+nm(a.p>b.p?'aka':'ao')+' VENCEU';
+ else if(a.sen!==b.sen)m='FIM: '+nm(a.sen?'aka':'ao')+' VENCEU (SENSHU)';
+ finish(m);
+}
+function loop(){
+ const now=performance.now(),dt=now-last;last=now;
+ if(S.med){S.medT+=dt}
+ else if(S.run){S.t-=dt;if(S.t<=0){S.t=0;timeUp();return}}
+ paintClock();
+}
+function startTick(){clearInterval(tick);last=performance.now();tick=setInterval(loop,30)}
+function go(){
+ if(S.done){S.t=S.dur*1000;S.done=false;S.msg='';S.first=false;S.aka={...mk('Atleta AKA'),c:S.aka.c};S.ao={...mk('Atleta AO'),c:S.ao.c};render();return}
+ if(S.med)return medToggle();
+ if(S.run){S.run=false;clearInterval(tick)}else{S.run=true;startTick()}
+ render();
+}
+function medToggle(){
+ if(S.done)return;
+ if(S.med){S.med=false;S.medT=0;clearInterval(tick)}
+ else{S.med=true;S.medT=0;S.run=false;startTick()}
+ render();
+}
+function add(k,v){if(S.done&&S.endBy!=='8')return;const s=S[k];const tot=S.aka.p+S.ao.p;s.p=Math.max(0,s.p+v);
+ if(v>0&&tot===0&&!S.first){S.first=true;S.aka.sen=S.ao.sen=false;s.sen=true}
+ if(S.aka.p+S.ao.p===0)S.first=false;
+ if(S.done&&Math.abs(S.aka.p-S.ao.p)<8){S.done=false;S.msg='';S.endBy=null}
+ check();render()}
+function swapSides(){S.swap=!S.swap;render()}
+function sen(k){if(S.done)return;const on=!S[k].sen;S.aka.sen=S.ao.sen=false;S[k].sen=on;render()}
+function pen(k,i){
+ if(S.done&&!(S.endBy==='han'&&S[k].pen===5))return;const s=S[k];
+ s.pen=s.pen===i+1?i:i+1;
+ if(S.done&&s.pen<5){S.done=false;S.msg='';S.endBy=null}
+ if(s.pen===5)finish('FIM: '+nm(other(k))+' VENCEU (HANSOKU)','han');else render();
+}
+function adj(){if(S.run||S.med)return;$('#tm').value=Math.floor(S.dur/60);$('#ts').value=S.dur%60;$('#dlt').showModal()}
+function pre(s){$('#tm').value=Math.floor(s/60);$('#ts').value=s%60}
+function saveT(){const d=(+$('#tm').value||0)*60+(+$('#ts').value||0);if(d<1)return;S.dur=d;S.t=d*1000;S.done=false;S.msg='';$('#dlt').close();render()}
+function newFight(){
+ if(!cf&&!S.done&&(S.run||S.aka.p||S.ao.p||S.aka.pen||S.ao.pen)){cf=1;render();setTimeout(()=>{cf=0;render()},3000);return}
+ cf=0;clearInterval(tick);S.run=false;S.med=false;S.done=false;S.msg='';S.first=false;S.t=S.dur*1000;
+ S.aka={...mk('Atleta AKA'),c:S.aka.c};S.ao={...mk('Atleta AO'),c:S.ao.c};render()}
+function edit(k){editing=k;$('#in-n').value=S[k].n.startsWith('Atleta')?'':S[k].n;$('#in-c').value=S[k].c;$('#dlg').showModal()}
+$('#sv').onclick=()=>{const s=S[editing];s.n=$('#in-n').value.trim()||(editing==='aka'?'Atleta AKA':'Atleta AO');s.c=$('#in-c').value.trim();$('#dlg').close();render()};
+
+function side(k){
+ const s=S[k],lab=k==='aka'?'AKA':'AO';
+ return `<section class="side ${k}">
+ <div class="top"><span class="tag">${lab}</span><button class="edit" onclick="edit('${k}')">Editar ↗</button></div>
+ <div class="name">${s.n}</div><div class="club">${s.c||'Adicione nome e clube'}</div>
+ <div class="score">${s.p}</div>
+ <div class="row r3">
+ <button class="pts" onclick="add('${k}',1)"><b>+1</b><span>Yuko</span></button>
+ <button class="pts" onclick="add('${k}',2)"><b>+2</b><span>Waza-ari</span></button>
+ <button class="pts" onclick="add('${k}',3)"><b>+3</b><span>Ippon</span></button></div>
+ <div class="row r2">
+ <button class="sm" ${s.p<1?'disabled':''} onclick="add('${k}',-1)">−1 ponto</button>
+ <button class="sm ${s.sen?'on':''}" onclick="sen('${k}')">● Senshu</button></div>
+ <div class="pun"><h4><span>PUNIÇÕES</span><span>${s.pen}/5</span></h4><div class="row">
+ ${PUN.map((p,i)=>`<button class="${i<s.pen?'on':''} ${i===4&&s.pen===5?'hs':''}" onclick="pen('${k}',${i})">${p}</button>`).join('')}
+ </div></div></section>`;
+}
+function paintClock(){
+ const [a,b]=fmt(S.t);const el=$('#time');if(el)el.innerHTML=a+'<small>.'+b+'</small>';
+ const m=$('#med');if(m&&S.med){const [x]=fmt(S.medT);m.textContent='✚ Tempo médico · '+x}
+}
+function status(){
+ if(S.done)return S.msg;
+ if(S.med)return '● TEMPO MÉDICO';
+ if(S.run)return '● LUTA EM ANDAMENTO';
+ return S.t<S.dur*1000?'● PAUSADO':'● PRONTO PARA INICIAR';
+}
+function render(){
+ const goLbl=S.done?'↺ Nova luta':S.run?'❚❚ Pausar':S.med?'Retomar luta':S.t<S.dur*1000?'▶ Retomar luta':'▶ Iniciar luta';
+ $('#app').innerHTML=side(S.swap?'ao':'aka')+`<div class="mid">
+ <div class="clock ${S.done?'win':''}"><input class="mode" value="${S.mode.replace(/"/g,'&quot;')}" maxlength="30" aria-label="Nome da luta" onchange="S.mode=this.value.trim()||'Treino livre';render()"><div class="st">${status()}</div>
+ <div class="time" id="time"></div>
+ <div class="foot"><span>◔ Duração: ${Math.floor(S.dur/60)}:${String(S.dur%60).padStart(2,'0')}</span><button onclick="adj()">Ajustar tempo</button></div></div>
+ <button class="go" onclick="go()">${goLbl}</button>
+ <div class="row r2"><button class="med" onclick="swapSides()">⇄ Trocar lados</button><button class="med ${cf?'on':''}" onclick="newFight()">${cf?'Confirmar?':'↺ Nova luta'}</button></div></div>`+side(S.swap?'aka':'ao');
+ paintClock();
+}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'&&!$('#dlg').open&&!$('#dlt').open){e.preventDefault();go()}});
+render();
+</script>
+</body>
+</html>
